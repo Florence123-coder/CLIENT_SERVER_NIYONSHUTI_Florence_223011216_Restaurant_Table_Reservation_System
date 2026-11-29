@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Restaurant Table Reservation</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6f5;
+            color: #24312d;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #153b32;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 24px;
+        }
+
+        header span {
+            color: #a7e6c2;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #153b32, #28765b);
+            color: white;
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            color: #e2f1e9;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .info-card, .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.06);
+        }
+
+        .info-card {
+            background: #153b32;
+            color: white;
+        }
+
+        .info-card h2,
+        .form-card h2 {
+            margin-bottom: 15px;
+            font-size: 23px;
+        }
+
+        .info-card p {
+            color: #dcebe4;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .form-card h2 {
+            color: #153b32;
+        }
+
+        .form-card .subtitle {
+            color: #777;
+            margin-bottom: 22px;
+        }
+
+        form p {
+            margin-bottom: 17px;
+        }
+
+        form label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #34443e;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5ded9;
+            border-radius: 7px;
+            font-size: 15px;
+            background: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #28765b;
+            box-shadow: 0 0 0 3px rgba(40,118,91,0.12);
+        }
+
+        .helptext {
+            display: block;
+            color: #777;
+            font-size: 12px;
+        }
+
+        .errorlist {
+            color: #c0392b;
+            margin: 5px 0;
+            font-size: 13px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #21845c;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #176746;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            background: #e1f5e9;
+            color: #176746;
+            margin-bottom: 18px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #153b32;
+            color: white;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 750px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            header {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>Restaurant<span>Reserve</span></h2>
+        <p>Table Booking System</p>
+    </header>
+
+    <section class="hero">
+        <h1>Reserve Your Table</h1>
+        <p>Enjoy a comfortable dining experience. Book your table easily!</p>
+    </section>
+
+    <main class="container">
+
+        <section class="info-card">
+            <h2>Welcome to Our Restaurant</h2>
+
+            <p>
+                We make table reservations simple and convenient.
+                Complete the reservation form to request your table.
+            </p>
+
+            <div class="info-item">
+                <strong>Easy Booking</strong>
+                <p>Submit your reservation details online.</p>
+            </div>
+
+            <div class="info-item">
+                <strong>Choose Your Table</strong>
+                <p>Select a table that accommodates your guests.</p>
+            </div>
+
+            <div class="info-item">
+                <strong>Reservation Status</strong>
+                <p>Your reservation will initially be marked as pending.</p>
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2>Reservation Details</h2>
+            <p class="subtitle">
+                Please complete all required information below.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="submit-btn">
+                    Submit Reservation
+                </button>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 RestaurantReserve. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
