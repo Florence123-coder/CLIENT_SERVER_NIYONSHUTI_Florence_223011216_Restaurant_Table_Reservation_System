@@ -7,3 +7,4 @@ python-dotenv
 PyJWT[crypto]
 psycopg2-binary
 djangorestframework-simplejwt
+requests
