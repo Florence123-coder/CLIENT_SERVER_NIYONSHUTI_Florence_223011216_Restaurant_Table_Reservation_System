@@ -155,4 +155,5 @@ REST_FRAMEWORK = {
 }
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
+    "https://client-server-niyonshuti-florence-2.vercel.app",
 ]
