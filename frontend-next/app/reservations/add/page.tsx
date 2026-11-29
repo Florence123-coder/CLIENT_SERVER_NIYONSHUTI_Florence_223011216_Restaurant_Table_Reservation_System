@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 export default function AddReservationPage() {
+  
   const [form, setForm] = useState({
     customer: "",
     email: "",
@@ -150,7 +151,7 @@ export default function AddReservationPage() {
               <input
                 required
                 type="date"
-                min={new Date().toLocaleDateString("en-CA")}
+               min="2026-11-29"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
                 className="w-full rounded-lg border border-slate-300 p-3"
