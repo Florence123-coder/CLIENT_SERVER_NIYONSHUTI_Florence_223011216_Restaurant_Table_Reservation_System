@@ -1557,13 +1557,32 @@ export default function RestaurantDashboard() {
           </div>
         )}
 
-        {/* Footer */}
+                {/* Footer */}
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#051F5B] px-6 py-4 text-sm text-white">
-          <span>📍 Kigali, Rwanda</span>
-          <span>📞 +250 788 123 456</span>
-          <span>✉️ info@restaurantpro.rw</span>
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Huye%2C%20Rwanda"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-[#FFC20E] hover:underline"
+          >
+            📍 Huye, Rwanda
+          </a>
+
+          <a
+            href="tel:+250798567382"
+            className="transition hover:text-[#FFC20E] hover:underline"
+          >
+            📞 +250 798 567 382
+          </a>
+
+          <a
+            href="mailto:florenceniyo2023@gmail.com"
+            className="transition hover:text-[#FFC20E] hover:underline"
+          >
+            ✉️ florenceniyo2023@gmail.com
+          </a>
         </footer>
-      </main>
-    </div>
-  );
+           </main>
+           </div>
+);
 }
