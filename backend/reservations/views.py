@@ -362,7 +362,7 @@ def host_requests(request):
                 SET role = 'host',
                     approval_status = 'approved'
                 WHERE id = %s
-                AND role = 'pending_host'
+                AND role = 'host'
                 AND approval_status = 'pending'
                 RETURNING id
                 """,
