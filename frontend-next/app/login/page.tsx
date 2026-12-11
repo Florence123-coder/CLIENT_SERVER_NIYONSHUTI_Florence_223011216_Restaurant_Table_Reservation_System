@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
+  const [accountType, setAccountType] = useState<"guest" | "host">("guest");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,22 +31,32 @@ export default function LoginPage() {
           email: email.trim(),
           password,
           options: {
-            data: {
-              full_name: fullName.trim(),
-            },
-          },
+  data: {
+    full_name: fullName.trim(),
+    requested_role: accountType,
+  },
+},
         });
 
         if (error) throw error;
 
         if (data.session) {
-          router.replace("/");
-          router.refresh();
-        } else {
-          setMessage(
-            "Account created successfully! Please confirm your email before signing in."
-          );
-        }
+  if (accountType === "host") {
+    await supabase.auth.signOut();
+    setMessage(
+      "Host account request submitted successfully! Please wait for admin approval before signing in."
+    );
+  } else {
+    router.replace("/");
+    router.refresh();
+  }
+} else {
+  setMessage(
+    accountType === "host"
+      ? "Host account request submitted! Please wait for admin approval."
+      : "Guest account created successfully! You can now sign in."
+  );
+}
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -162,6 +173,24 @@ export default function LoginPage() {
                 />
               </div>
             )}
+            {isRegister && (
+  <div>
+    <label className="mb-2 block text-sm font-medium text-slate-700">
+      Account Type
+    </label>
+
+    <select
+      value={accountType}
+      onChange={(event) =>
+        setAccountType(event.target.value as "guest" | "host")
+      }
+      className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+    >
+      <option value="guest">Guest</option>
+      <option value="host">Host (Request Approval)</option>
+    </select>
+  </div>
+)}
 
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">

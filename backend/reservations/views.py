@@ -2,6 +2,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db.models import Count
+from django.db import connection
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -292,3 +293,97 @@ def reservations_per_night(request):
         results,
         status=status.HTTP_200_OK
     )
+
+# API: Admin-only host approval
+@api_view(["GET", "POST"])
+def host_requests(request):
+
+    # Only the project owner can manage host requests.
+    ADMIN_USER_ID = "24c172c2-0b20-4433-b3f6-c8a2f7f4bba4"
+
+    if not check_authenticated(request):
+        return authentication_required()
+
+    if str(request.user.id) != ADMIN_USER_ID:
+        return Response(
+            {"error": "Only the administrator can manage host requests."},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    if request.method == "GET":
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT id, full_name, created_at
+                    FROM public.profiles
+                    WHERE role = 'pending_host'
+                    AND approval_status = 'pending'
+                    ORDER BY created_at DESC
+                    """
+                )
+
+                rows = cursor.fetchall()
+
+            requests_list = [
+                {
+                    "id": str(row[0]),
+                    "full_name": row[1],
+                    "created_at": row[2]
+                }
+                for row in rows
+            ]
+
+            return Response(
+                requests_list,
+                status=status.HTTP_200_OK
+            )
+
+        except Exception:
+            return Response(
+                {"error": "Could not load host requests."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    # POST: Approve one host request.
+    user_id = request.data.get("user_id")
+
+    if not user_id:
+        return Response(
+            {"error": "User ID is required."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE public.profiles
+                SET role = 'host',
+                    approval_status = 'approved'
+                WHERE id = %s
+                AND role = 'pending_host'
+                AND approval_status = 'pending'
+                RETURNING id
+                """,
+                [user_id],
+            )
+
+            approved_user = cursor.fetchone()
+
+        if not approved_user:
+            return Response(
+                {"error": "Host request not found or already processed."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        return Response(
+            {"message": "Host approved successfully!"},
+            status=status.HTTP_200_OK
+        )
+
+    except Exception:
+        return Response(
+            {"error": "Could not approve this host."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

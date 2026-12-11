@@ -38,4 +38,11 @@ urlpatterns = [
         views.reservations_per_night,
         name="reservations_per_night"
     ),
+        # Host approval: admin only
+    path(
+        "api/host-requests/",
+        views.host_requests,
+        name="host_requests"
+    ),
 ]
+

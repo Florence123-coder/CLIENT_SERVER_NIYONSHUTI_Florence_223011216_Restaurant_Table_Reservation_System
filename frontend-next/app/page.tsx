@@ -38,6 +38,13 @@ type AnalyticsItem = {
   night: string;
   total_reservations: number;
 };
+type HostRequest = {
+  id: string;
+  full_name: string;
+  created_at: string;
+};
+
+const ADMIN_USER_ID = "24c172c2-0b20-4433-b3f6-c8a2f7f4bba4";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -53,6 +60,11 @@ export default function RestaurantDashboard() {
   const [accessToken, setAccessToken] = useState("");
   const [userRole, setUserRole] = useState<Role | null>(null);
   const [userEmail, setUserEmail] = useState("");
+
+ const [isAdmin, setIsAdmin] = useState(false);
+ const [hostRequests, setHostRequests] = useState<HostRequest[]>([]);
+ const [hostRequestsLoading, setHostRequestsLoading] = useState(false);
+ const [approvingHostId, setApprovingHostId] = useState("");
 
   // Dashboard data
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -185,6 +197,43 @@ export default function RestaurantDashboard() {
     []
   );
 
+    const loadHostRequests = useCallback(async () => {
+    setHostRequestsLoading(true);
+
+    try {
+      const data = await apiRequest("/api/host-requests/");
+      setHostRequests(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load host requests."
+      );
+    } finally {
+      setHostRequestsLoading(false);
+    }
+  }, [apiRequest]);
+    const approveHost = async (userId: string) => {
+    setApprovingHostId(userId);
+
+    try {
+      const data = await apiRequest("/api/host-requests/", {
+        method: "POST",
+        body: JSON.stringify({ user_id: userId }),
+      });
+
+      showNotice(data?.message || "Host approved successfully.");
+      await loadHostRequests();
+    } catch (err) {
+      showNotice(
+        err instanceof Error
+          ? err.message
+          : "Unable to approve host."
+      );
+    } finally {
+      setApprovingHostId("");
+    }
+  };
   // Check the Supabase login and retrieve the user's role.
   useEffect(() => {
     let active = true;
@@ -203,27 +252,45 @@ export default function RestaurantDashboard() {
           return;
         }
 
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", session.user.id)
-          .single();
+       
+const { data: profile, error: profileError } = await supabase
+  .from("profiles")
+  .select("role, approval_status")
+  .eq("id", session.user.id)
+  .single();
 
-        if (profileError) {
-          throw new Error(
-            "Unable to load your account profile. Please check your profile in Supabase."
-          );
-        }
+if (profileError) {
+  throw new Error(
+    "Unable to load your account profile. Please check your profile in Supabase."
+  );
+}
 
-        if (profile.role !== "guest" && profile.role !== "host") {
-          throw new Error("Your account does not have a valid role.");
-        }
+if (
+  profile.role === "pending_host" ||
+  profile.approval_status === "pending"
+) {
+  await supabase.auth.signOut();
 
-        if (active) {
-          setAccessToken(session.access_token);
-          setUserEmail(session.user.email || "");
-          setUserRole(profile.role as Role);
-        }
+  if (active) {
+    setError(
+      "Your Host account is waiting for admin approval. Please try again after approval."
+    );
+  }
+
+  return;
+}
+
+if (profile.role !== "guest" && profile.role !== "host") {
+  throw new Error("Your account does not have a valid role.");
+}
+
+if (active) {
+  setAccessToken(session.access_token);
+  setUserEmail(session.user.email || "");
+  setIsAdmin(session.user.id === ADMIN_USER_ID);
+  setUserRole(profile.role as Role);
+}
+
       } catch (err) {
         if (active) {
           setError(
@@ -303,6 +370,16 @@ export default function RestaurantDashboard() {
     },
     [loadTables, loadReservations, loadAnalytics, userRole]
   );
+
+    useEffect(() => {
+    if (isAdmin && activeTab === "Host Approvals") {
+      const timer = window.setTimeout(() => {
+        loadHostRequests();
+      }, 0);
+
+      return () => window.clearTimeout(timer);
+    }
+  }, [isAdmin, activeTab, loadHostRequests]);
 
   useEffect(() => {
     if (!accessToken || !userRole) return undefined;
@@ -612,12 +689,13 @@ export default function RestaurantDashboard() {
   }
 
   const navItems = [
-    "Dashboard",
-    "Reservations",
-    "Add Reservation",
-    "Tables",
-    ...(userRole === "host" ? ["Analytics"] : []),
-  ];
+  "Dashboard",
+  "Reservations",
+  "Add Reservation",
+  "Tables",
+  ...(userRole === "host" ? ["Analytics"] : []),
+  ...(isAdmin ? ["Host Approvals"] : []),
+];
 
   const availableTables = tables.filter((t) => t.is_available).length;
 
@@ -713,9 +791,11 @@ export default function RestaurantDashboard() {
           <section
             className="relative mb-8 overflow-hidden rounded-3xl bg-cover bg-center p-6 text-white shadow-xl md:p-10"
             style={{
-              backgroundImage:
-                "linear-gradient(90deg, rgba(5,31,91,0.95) 0%, rgba(5,31,91,0.80) 45%, rgba(5,31,91,0.25) 100%), url('/hero.jpg'), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80')",
-            }}
+  backgroundImage:
+    "linear-gradient(90deg, rgba(5,31,91,0.92) 0%, rgba(5,31,91,0.72) 45%, rgba(5,31,91,0.20) 100%), url('https://www2.minneapolismn.gov/media/content-assets/images/stock-photos/People-in-restaurant-alex-haney-CAhjZmVk5H4-Unsplash.jpg')",
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+}}
           >
             <div className="relative z-10 grid items-center gap-8 lg:grid-cols-2">
               <div>
@@ -1448,6 +1528,67 @@ export default function RestaurantDashboard() {
                         }}
                       />
                     </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+                {/* Host Approvals - Admin only */}
+        {activeTab === "Host Approvals" && isAdmin && (
+          <section className="rounded-2xl bg-white p-6 shadow-sm">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Host Approval Requests
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Review and approve lecturer accounts.
+                </p>
+              </div>
+
+              <button
+                onClick={loadHostRequests}
+                className="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+              >
+                Refresh
+              </button>
+            </div>
+
+            {hostRequestsLoading ? (
+              <p className="py-8 text-center text-slate-500">
+                Loading host requests...
+              </p>
+            ) : hostRequests.length === 0 ? (
+              <p className="py-8 text-center text-slate-500">
+                No pending host requests.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {hostRequests.map((request) => (
+                  <div
+                    key={request.id}
+                    className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div>
+                      <h4 className="font-semibold text-slate-900">
+                        {request.full_name}
+                      </h4>
+                      <p className="text-xs text-slate-500">
+                        Requested:{" "}
+                        {new Date(request.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+
+                    <button
+                      onClick={() => approveHost(request.id)}
+                      disabled={approvingHostId === request.id}
+                      className="rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {approvingHostId === request.id
+                        ? "Approving..."
+                        : "Approve Host"}
+                    </button>
                   </div>
                 ))}
               </div>
