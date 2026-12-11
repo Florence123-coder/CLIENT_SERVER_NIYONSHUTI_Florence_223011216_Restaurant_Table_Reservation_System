@@ -1557,32 +1557,21 @@ export default function RestaurantDashboard() {
           </div>
         )}
 
-                {/* Footer */}
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#051F5B] px-6 py-4 text-sm text-white">
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=Huye%2C%20Rwanda"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition hover:text-[#FFC20E] hover:underline"
-          >
-            📍 Huye, Rwanda
-          </a>
+               ```tsx
+{/* Footer */}
+<footer className="mt-10 border-t border-slate-200 bg-white px-6 py-6 text-center">
+  <p className="font-bold text-[#051F5B]">
+    Florence Niyonshuti
+    <span className="mx-3">|</span>
+    Registration Number: 223011216
+  </p>
 
-          <a
-            href="tel:+250798567382"
-            className="transition hover:text-[#FFC20E] hover:underline"
-          >
-            📞 +250 798 567 382
-          </a>
-
-          <a
-            href="mailto:florenceniyo2023@gmail.com"
-            className="transition hover:text-[#FFC20E] hover:underline"
-          >
-            ✉️ florenceniyo2023@gmail.com
-          </a>
-        </footer>
-           </main>
-           </div>
+  <p className="mt-2 text-sm text-slate-600">
+    © 2026 RestaurantPro. All rights reserved.
+  </p>
+</footer>
+```
+ </main>
+    </div>
 );
 }
