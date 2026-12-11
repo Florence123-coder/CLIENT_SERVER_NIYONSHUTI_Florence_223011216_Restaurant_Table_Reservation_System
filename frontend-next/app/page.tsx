@@ -708,39 +708,7 @@ export default function RestaurantDashboard() {
           </button>
         </header>
 
-        {/* Student Information */}
-{activeTab === "Dashboard" && (
-  <section className="mb-6 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
-    <div className="mb-3 flex items-center gap-2">
-      <span className="text-xl">🎓</span>
-      <h3 className="font-bold text-[#051F5B]">
-        Student Information
-      </h3>
-    </div>
-
-    <div className="grid gap-4 sm:grid-cols-2">
-      <div className="rounded-xl bg-blue-50 p-4">
-        <p className="text-xs font-medium text-slate-500">
-          Student Name
-        </p>
-        <p className="mt-1 font-bold text-[#051F5B]">
-          Florence NIYONSHUTI
-        </p>
-      </div>
-
-      <div className="rounded-xl bg-yellow-50 p-4">
-        <p className="text-xs font-medium text-slate-500">
-          Registration Number
-        </p>
-        <p className="mt-1 font-bold text-[#051F5B]">
-          223011216
-        </p>
-      </div>
-    </div>
-  </section>
-)}
-
-        {/* Welcome Banner */}
+         {/* Welcome Banner */}
         {activeTab === "Dashboard" && (
           <section
             className="relative mb-8 overflow-hidden rounded-3xl bg-cover bg-center p-6 text-white shadow-xl md:p-10"
