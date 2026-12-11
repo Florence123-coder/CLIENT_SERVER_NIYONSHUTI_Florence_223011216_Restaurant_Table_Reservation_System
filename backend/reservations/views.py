@@ -317,7 +317,7 @@ def host_requests(request):
                     """
                     SELECT id, full_name, created_at
                     FROM public.profiles
-                    WHERE role = 'pending_host'
+                    WHERE role = 'host'
                     AND approval_status = 'pending'
                     ORDER BY created_at DESC
                     """
